@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store
+
+# generated outputs
+python/figures/
+python/demo.png
+python/demo_pluto.png
+*.asv
