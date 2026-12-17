@@ -5,8 +5,8 @@
 ECSE 6560 Modern Communication Systems, Fall 2026, Rensselaer Polytechnic Institute.
 Asad Ul Haq and Jade Gutman.
 
-- Final report: [`report/Software_AirShare__Shared_Reference_Frequency_Synchronization_for_Distributed_Coherent_Transmission_on_Commodity_SDRs__2_.pdf`](report/AirShare_Final_Report.pdf)
-- Presentation: [`slides/__AirShare_Presentation.pdf`](slides/AirShare_Presentation.pdf)
+- Final report: [`report/AirShare_Final_Report.pdf`](report/AirShare_Final_Report.pdf)
+- Presentation: [`slides/AirShare_Presentation.pdf`](slides/AirShare_Presentation.pdf)
 
 ---
 
@@ -143,6 +143,7 @@ matlab/
   airshare_showcase.m   MATLAB version of the main simulation scenarios (no toolboxes)
 HardwareResults/        constellation plots and terminal output from the PlutoSDR+ runs
 docs/figures/           figures used in this README (from the report)
+docs/report_figures/    scripts that regenerate the report figures
 report/                 final report (PDF)
 slides/                 presentation (PDF)
 ```
@@ -150,6 +151,21 @@ slides/                 presentation (PDF)
 ---
 
 ## How to run
+
+### Software versions
+
+The code was developed and tested with the versions below. Newer versions should also work.
+
+| Software | Version used |
+|---|---|
+| Python | 3.12 (Windows, radioconda) and 3.13 (Linux) |
+| numpy / scipy / matplotlib | 2.5 / 1.18 / 3.11 |
+| pyadi-iio (hardware only) | latest from pip, with libiio 0.25 (included in radioconda) |
+| PlutoSDR+ firmware | board 1: v0.33 (vendor build), board 2: v0.37 (vendor build) |
+| MATLAB | any recent release; no toolboxes needed |
+
+**Hardware used:** two PlutoSDR+ boards (AD9361 transceiver) connected by USB to one
+Windows laptop, with small antennas, at 435 MHz.
 
 ### 1. Simulation (any computer, no radios needed)
 
@@ -160,6 +176,9 @@ python testbench.py            # runs 10 tests and saves figures to python/figur
 python testbench.py --no-figs  # runs the tests only
 python demo.py                 # emitter + 3 nodes, AirShare off vs on (saves demo.png)
 ```
+
+Expected runtime on a laptop: `testbench.py` takes a few seconds (about 1 s for the tests
+alone, about 3 s with figures), and `demo.py` about 2 s.
 
 `testbench.py` should end with `10/10 tests passed`. Its figures are:
 
@@ -306,6 +325,24 @@ Roles are `emitter`, `tx`, `rx` and `emitter_rx`. See `python run_node.py --help
   channel at 300 kHz.
 - The default carrier, 435 MHz, is in the US 70 cm amateur band. Use a frequency you are
   permitted to transmit on.
+
+### 4. Reproducing the report figures
+
+| Report figure | What it shows | How to reproduce | Runtime |
+|---|---|---|---|
+| Figure 1 | Node-side processing, AirShare vs. this work | `python docs/report_figures/make_architecture.py` | < 5 s |
+| Figure 2 | CDF of the offset between two nodes (500 pairs, 3 listening windows) | `python docs/report_figures/make_report_figures.py` | about 1.5 min (all figures) |
+| Figure 3 | BER of six links on separate channels | same script (see note below) | |
+| Figure 4 | Two transmitters on one frequency | same script | |
+| Figure 5 | Terminal output of the hardware runs | `python python/demo_pluto.py` on two boards (Hardware Step 4) | about 10 s per run |
+| Figure 6 | Hardware constellation, correction off and on | `python python/demo_pluto.py`, saved as `demo_pluto.png` | about 10 s per run |
+
+Run the figure scripts from inside `docs/report_figures/`; they write PDFs to a `fig/`
+folder there. Note on Figure 3: the script plots BER values stored from an earlier full
+simulation run (73,728 bits per point). The same experiment can be rerun with
+`testbench.py`, whose `scene1_separate_frequencies.png` shows the links with correction off
+and on. Seeds are fixed in `python/config.py` (`PREAMBLE_SEED`, `PAYLOAD_SEED`) and in the
+scripts, so the simulation results repeat exactly.
 
 ---
 

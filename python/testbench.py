@@ -166,6 +166,7 @@ def test_pluto_endpoint_with_fake_adi():
     class FakeSDR:
         def __init__(self, uri):
             self.sent, self.destroyed = None, 0
+            self._ctrl = types.SimpleNamespace(find_channel=lambda name, out: object())  # 2R2T board
 
         def tx(self, data):
             self.sent = data
